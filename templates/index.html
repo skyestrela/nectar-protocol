@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NECTAR Protocol ($NCTR) — Ethical Impact & Real-World Yield</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #060d0b;
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(245, 158, 11, 0.11), transparent 34%);
+    }
+    h1, h2, h3, .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .glass-card {
+      background: rgba(12, 22, 19, 0.78);
+      border: 1px solid rgba(52, 211, 153, 0.16);
+      backdrop-filter: blur(12px);
+    }
+    .tab-btn.active {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+    /* Accessible info trigger button (rendered in global z-9999 portal) */
+    .info-tip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .info-tip-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      border: 1px solid rgba(168, 162, 158, 0.5);
+      color: #d6d3d1;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: rgba(28, 25, 23, 0.85);
+    }
+    .info-tip-btn:hover, .info-tip-btn:focus {
+      border-color: #34d399;
+      color: #34d399;
+      background: rgba(6, 78, 59, 0.55);
+      outline: none;
+    }
+    .info-tip-box {
+      display: none;
+    }
+    #globalTooltip {
+      position: fixed;
+      z-index: 9999;
+      width: 280px;
+      max-width: calc(100vw - 24px);
+      background: #0a1612;
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #e7e5e4;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.5;
+      padding: 12px 14px;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+    #globalTooltip.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="text-stone-100 min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-md rounded-xl border px-4 py-3 text-sm font-medium shadow-2xl transition"></div>
+
+  <!-- Global Top-Layer Tooltip Portal (never clipped by sticky navbar or glass cards) -->
+  <div id="globalTooltip" role="tooltip"></div>
+
+  <!-- Top Navigation -->
+  <nav class="sticky top-0 z-30 border-b border-emerald-900/40 bg-[#060d0b]/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-emerald-500 flex items-center justify-center text-stone-950 font-bold text-xl shadow-lg shadow-emerald-950/60">
+          ⬡
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-lg tracking-wide text-white">NECTAR PROTOCOL</h1>
+            <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">$NCTR</span>
+          </div>
+          <p class="text-xs text-stone-400">100% Vegan • Bee-Safe • Real-World Green Yield</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button id="aiEngineBadge" onclick="openApiModal()" class="text-xs px-3 py-2 rounded-xl border border-stone-700 bg-stone-900/90 hover:border-emerald-500/50 text-stone-300 transition cursor-pointer flex items-center gap-1.5">
+          <span id="aiDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="aiEngineText">Charter Engine (Demo)</span>
+        </button>
+
+        <div id="guestAuthControls" class="flex items-center gap-2">
+          <button onclick="openAuthModal('login')" class="text-xs px-3.5 py-2 rounded-xl border border-stone-700 bg-stone-900 hover:border-emerald-500/50 text-stone-200 font-semibold transition cursor-pointer">
+            Sign In
+          </button>
+          <button onclick="openAuthModal('register')" class="bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-stone-950 font-bold px-4 py-2 rounded-xl text-xs transition shadow-lg shadow-emerald-500/15 cursor-pointer">
+            Join Free (+100 NCTR)
+          </button>
+        </div>
+
+        <div id="memberAuthControls" class="hidden flex flex-wrap items-center gap-2">
+          <button id="walletBtn" onclick="connectPhantom()" class="text-xs px-3 py-2 rounded-xl border border-stone-700 bg-stone-900/90 hover:border-amber-400/50 text-stone-300 transition cursor-pointer font-mono">
+            <span id="walletAddr">@member</span>
+          </button>
+
+          <div class="bg-stone-900 border border-emerald-800/50 px-3.5 py-2 rounded-xl text-sm flex items-center gap-2">
+            <span class="text-stone-400 text-xs">Balance</span>
+            <span id="tokenBalance" class="font-mono font-bold text-amber-400">0 NCTR</span>
+          </div>
+
+          <button onclick="openSwapModal('buy')" class="bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-stone-950 font-bold px-3.5 py-2 rounded-xl text-xs transition shadow-lg shadow-amber-500/15 cursor-pointer">
+            Buy / Cash Out
+          </button>
+
+          <button onclick="logoutUser()" class="text-xs px-3 py-2 rounded-xl border border-stone-800 bg-stone-950 hover:border-rose-500/50 text-stone-400 hover:text-rose-300 transition cursor-pointer">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero + Live Tokenomics Strip -->
+  <header class="max-w-7xl mx-auto px-5 pt-8 pb-6 space-y-5">
+    <div class="glass-card rounded-2xl p-6 md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div class="max-w-2xl space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-widest bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 px-3 py-1 rounded-full">
+            7.2% – 11.4% Est. Real-World Yield • 50% Fee Burn
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-xs font-mono bg-stone-900 text-amber-300 border border-amber-500/30 px-3 py-1 rounded-full">
+            🐝 <span id="memberCountBadge">0</span> Community Members
+          </span>
+        </div>
+        <h2 class="text-3xl md:text-4xl font-bold text-white leading-tight">
+          Earn real green yield &amp; fund vegan, bee-safe projects with <span class="text-amber-400">$NCTR</span>.
+        </h2>
+        <p class="text-stone-300 text-sm md:text-base leading-relaxed">
+          You don't just donate — you <strong class="text-emerald-300">stake $NCTR</strong> into revenue-generating solar, regenerative oat, and biodiversity vaults.
+          Keep your principal, earn <strong class="text-amber-300">ongoing $NCTR profit</strong>, benefit from deflationary burns, and cash out to GBP anytime.
+        </p>
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button onclick="switchTab('portfolio')" class="bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">
+            📈 View My Profit &amp; ROI Calculator
+          </button>
+          <button onclick="simulateYield(30)" class="bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-300 text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer">
+            ⏩ Simulate +30 Days Yield
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Telemetry Cards with Interactive Info Icons -->
+      <div class="grid grid-cols-2 gap-3 min-w-[300px] lg:min-w-[390px]">
+        <!-- Reference Rate -->
+        <div class="bg-stone-950/85 border border-stone-800 rounded-xl p-3.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] uppercase tracking-wider text-stone-400">Reference Rate</span>
+            <span class="info-tip">
+              <button type="button" class="info-tip-btn" aria-label="About Reference Rate">i</button>
+              <span class="info-tip-box">
+                <strong class="text-emerald-300 block mb-1">NCTR Reference Rate</strong>
+                The live GBP exchange value of 1 $NCTR on the protocol bonding curve. As users stake and eco-brands buy $NCTR for green credits, organic demand pushes this rate higher—growing the GBP value of your holdings.
+              </span>
+            </span>
+          </div>
+          <div id="metricPrice" class="font-mono text-lg font-bold text-emerald-400 mt-1">£0.1000</div>
+          <div class="text-[11px] text-stone-500">1 NCTR bonding curve</div>
+        </div>
+
+        <!-- Total Burned -->
+        <div class="bg-stone-950/85 border border-stone-800 rounded-xl p-3.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] uppercase tracking-wider text-stone-400">Total Burned</span>
+            <span class="info-tip">
+              <button type="button" class="info-tip-btn" aria-label="About Total Burned">i</button>
+              <span class="info-tip-box">
+                <strong class="text-rose-300 block mb-1">Deflationary Supply Burn</strong>
+                50% of every AI audit fee and vault fee is permanently destroyed (removed from circulation forever). Lower supply with growing demand supports long-term $NCTR value for holders.
+              </span>
+            </span>
+          </div>
+          <div id="metricBurned" class="font-mono text-lg font-bold text-rose-400 mt-1">14,250</div>
+          <div class="text-[11px] text-stone-500">Permanently removed</div>
+        </div>
+
+        <!-- Pollinator Treasury -->
+        <div class="bg-stone-950/85 border border-stone-800 rounded-xl p-3.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] uppercase tracking-wider text-stone-400">Pollinator Treasury</span>
+            <span class="info-tip">
+              <button type="button" class="info-tip-btn" aria-label="About Pollinator Treasury">i</button>
+              <span class="info-tip-box">
+                <strong class="text-amber-300 block mb-1">Community-Governed Impact Pool</strong>
+                The other 50% of protocol fees accumulate here to fund wild bee sanctuaries and stock-free vegan transitions. $NCTR holders vote on which grants receive funding.
+              </span>
+            </span>
+          </div>
+          <div id="metricTreasury" class="font-mono text-lg font-bold text-amber-400 mt-1">14,250</div>
+          <div class="text-[11px] text-stone-500">DAO-governed grants</div>
+        </div>
+
+        <!-- Your Active Profit -->
+        <div class="bg-stone-950/85 border border-emerald-800/60 rounded-xl p-3.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] uppercase tracking-wider text-emerald-300">Your Claimable Profit</span>
+            <span class="info-tip">
+              <button type="button" class="info-tip-btn" aria-label="About Claimable Profit">i</button>
+              <span class="info-tip-box">
+                <strong class="text-emerald-300 block mb-1">Your Earned Vault Yield</strong>
+                Real-world yield accrued from your staked vaults (solar electricity sales, biodiversity credits, and organic harvest off-take). Click "Claim" to move it to your wallet or cash out to GBP.
+              </span>
+            </span>
+          </div>
+          <div id="metricClaimable" class="font-mono text-lg font-bold text-emerald-300 mt-1">0.00 NCTR</div>
+          <div id="metricClaimableGbp" class="text-[11px] text-stone-400">≈ £0.00 • <span id="metricStakedMini">0 NCTR staked</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workspace Tabs -->
+    <div class="flex flex-wrap gap-2">
+      <button onclick="switchTab('studio')" id="tab-studio" class="tab-btn active px-4 py-2 rounded-xl text-sm font-semibold border border-stone-800 bg-stone-900/70 text-stone-300 transition cursor-pointer">
+        AI Screener &amp; Yield Vaults
+      </button>
+      <button onclick="switchTab('portfolio')" id="tab-portfolio" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold border border-stone-800 bg-stone-900/70 text-stone-300 transition cursor-pointer">
+        My Portfolio &amp; Profit (<span id="tabPosCount">0</span>)
+      </button>
+      <button onclick="switchTab('certificates')" id="tab-certificates" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold border border-stone-800 bg-stone-900/70 text-stone-300 transition cursor-pointer">
+        Impact Certificates (<span id="tabCertCount">0</span>)
+      </button>
+      <button onclick="switchTab('governance')" id="tab-governance" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold border border-stone-800 bg-stone-900/70 text-stone-300 transition cursor-pointer">
+        Community Verification &amp; DAO (<span id="tabPendingCount">0</span>)
+      </button>
+      <button onclick="switchTab('ledger')" id="tab-ledger" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold border border-stone-800 bg-stone-900/70 text-stone-300 transition cursor-pointer">
+        On-Chain Ledger &amp; Audits
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-5 pb-20">
+
+    <!-- TAB 1: AI Ethical Screener & Verified Yield Vaults -->
+    <div id="panel-studio" class="grid lg:grid-cols-12 gap-7">
+      <!-- Left: AI Ethical Screener -->
+      <section class="lg:col-span-5 glass-card rounded-2xl p-6 flex flex-col justify-between space-y-5">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h3 class="text-xl font-bold text-white">1. Gemini AI Ethical Screener</h3>
+              <span class="info-tip">
+                <button type="button" class="info-tip-btn" aria-label="About AI Ethical Screener">i</button>
+                <span class="info-tip-box">
+                  <strong class="text-emerald-300 block mb-1">Why Audits Cost 25 NCTR</strong>
+                  Requiring $NCTR prevents spam submissions and creates organic token demand. 12.5 NCTR is permanently burned and 12.5 NCTR goes straight to the Pollinator Treasury.
+                </span>
+              </span>
+            </div>
+            <span class="text-xs font-mono bg-amber-500/10 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-lg">
+              25 NCTR / Audit
+            </span>
+          </div>
+          <p class="text-stone-400 text-sm leading-relaxed">
+            Paste any company, farm, or green project claim. Our auditor enforces strict <strong class="text-emerald-300">100% Vegan</strong>,
+            <strong class="text-amber-300">Bee &amp; Pollinator-Safe</strong>, and <strong class="text-sky-300">Planet-Positive</strong> rules.
+            Approved projects can be listed as yield-bearing Impact Vaults.
+          </p>
+
+          <textarea id="auditInput" rows="5" class="w-full bg-stone-950/90 border border-stone-700 rounded-xl p-3.5 text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-emerald-500 transition"
+            placeholder="Describe a company, farm, or eco-project to audit..."></textarea>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="fillSample('pass')" class="text-xs bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-800/60 px-3 py-1.5 rounded-lg text-emerald-300 transition cursor-pointer">
+              Sample: Vegan Oat &amp; Bee Farm
+            </button>
+            <button onclick="fillSample('solar')" class="text-xs bg-sky-950/70 hover:bg-sky-900/70 border border-sky-800/60 px-3 py-1.5 rounded-lg text-sky-300 transition cursor-pointer">
+              Sample: Wildflower Solar Park
+            </button>
+            <button onclick="fillSample('fail')" class="text-xs bg-rose-950/70 hover:bg-rose-900/70 border border-rose-800/60 px-3 py-1.5 rounded-lg text-rose-300 transition cursor-pointer">
+              Sample: Greenwashing Dairy Co.
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <button id="auditBtn" onclick="runAudit()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold py-3.5 rounded-xl transition shadow-lg shadow-emerald-500/15 cursor-pointer">
+            Run AI Ethical Audit (25 NCTR)
+          </button>
+
+          <div id="auditResult" class="hidden bg-stone-950/90 border border-stone-800 rounded-xl p-4 space-y-3 text-sm"></div>
+
+          <!-- Compact Rejected Registry Preview -->
+          <div class="pt-2 border-t border-stone-800/80 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-rose-300">🚫 Recently Rejected Companies (<span id="miniRejectedCount">0</span>)</span>
+              <button onclick="switchTab('governance')" class="text-[11px] text-stone-400 hover:text-rose-300 underline cursor-pointer">View Full Rejected Registry →</button>
+            </div>
+            <div id="miniRejectedList" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Verified Green Yield Vaults -->
+      <section class="lg:col-span-7 glass-card rounded-2xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-xl font-bold text-white">2. Verified Green Yield Vaults</h3>
+              <span class="info-tip">
+                <button type="button" class="info-tip-btn" aria-label="About Yield Vaults">i</button>
+                <span class="info-tip-box">
+                  <strong class="text-emerald-300 block mb-1">Works on Day 1 — Zero Companies Needed</strong>
+                  <strong>Autonomous Pools</strong> run immediately using protocol fees &amp; open-market renewable/biodiversity registries (no company signup needed). <strong>Partner Vaults</strong> expand the menu as verified vegan farms &amp; sanctuaries onboard.
+                </span>
+              </span>
+            </div>
+            <p class="text-xs text-stone-400 mt-0.5">Stake $NCTR in Day-1 Autonomous Pools or verified partner projects to earn real-world APY.</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-stone-950 p-1 rounded-xl border border-stone-800 text-[11px]">
+            <button id="filter-ALL" onclick="setVaultFilter('ALL')" class="px-2.5 py-1 rounded-lg font-semibold bg-emerald-500/20 text-emerald-300 cursor-pointer">All</button>
+            <button id="filter-AUTONOMOUS" onclick="setVaultFilter('AUTONOMOUS')" class="px-2.5 py-1 rounded-lg font-semibold text-stone-400 hover:text-white cursor-pointer">⚡ Day-1 Autonomous</button>
+            <button id="filter-PARTNER" onclick="setVaultFilter('PARTNER')" class="px-2.5 py-1 rounded-lg font-semibold text-stone-400 hover:text-white cursor-pointer">🌱 Partner Projects</button>
+          </div>
+        </div>
+
+        <div id="vaultsList" class="space-y-4"></div>
+      </section>
+    </div>
+
+    <!-- TAB 2: My Portfolio, Profit & ROI Calculator -->
+    <div id="panel-portfolio" class="hidden space-y-6">
+      <!-- How You Make Money: 3 Pillars -->
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="glass-card rounded-2xl p-5 space-y-1.5">
+          <div class="text-emerald-400 text-xs font-bold uppercase tracking-wider">Pillar 1 • Real-World Yield</div>
+          <h4 class="font-bold text-white">7.2% – 11.4% Est. Annual APY</h4>
+          <p class="text-xs text-stone-400 leading-relaxed">Vaults earn real revenue from clean solar power exports, organic plant-based crop off-take, and corporate biodiversity credits—paid back to stakers in $NCTR.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-1.5">
+          <div class="text-rose-400 text-xs font-bold uppercase tracking-wider">Pillar 2 • Deflationary Upside</div>
+          <h4 class="font-bold text-white">50% Permanent Fee Burn</h4>
+          <p class="text-xs text-stone-400 leading-relaxed">Every audit, vault stake, and eco-brand offset permanently burns half of its fee—shrinking circulating supply while real-world demand grows the GBP rate.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-1.5">
+          <div class="text-amber-400 text-xs font-bold uppercase tracking-wider">Pillar 3 • Liquid Principal</div>
+          <h4 class="font-bold text-white">Unstake &amp; Cash Out Anytime</h4>
+          <p class="text-xs text-stone-400 leading-relaxed">Unlike charity donations, your staked $NCTR stays yours. Claim accrued yield anytime, unstake principal back to your wallet, and cash out to £ GBP.</p>
+        </div>
+      </div>
+
+      <!-- Portfolio Summary + Action Bar -->
+      <div class="glass-card rounded-2xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 class="text-2xl font-bold text-white">My Active Yield Portfolio</h3>
+            <p class="text-xs text-stone-400 mt-0.5">Live tracking of your staked principal, accrued profit, and GBP valuation.</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="simulateYield(30)" class="bg-stone-800 hover:bg-stone-700 border border-amber-500/40 text-amber-300 font-bold text-xs px-4 py-2.5 rounded-xl transition cursor-pointer">
+              ⏩ Simulate +30 Days
+            </button>
+            <button onclick="claimAllYield()" class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs px-4 py-2.5 rounded-xl transition cursor-pointer">
+              💰 Claim All Profit
+            </button>
+            <button onclick="openSwapModal('sell')" class="bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-300 font-bold text-xs px-4 py-2.5 rounded-xl transition cursor-pointer">
+              💷 Cash Out to GBP
+            </button>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-stone-950/90 border border-stone-800 rounded-xl p-4">
+            <div class="text-xs text-stone-400">Total Staked Principal</div>
+            <div id="portStaked" class="font-mono text-2xl font-bold text-white mt-1">0 NCTR</div>
+            <div id="portStakedGbp" class="text-xs text-stone-500 font-mono">≈ £0.00</div>
+          </div>
+          <div class="bg-stone-950/90 border border-emerald-800/60 rounded-xl p-4">
+            <div class="text-xs text-emerald-300">Claimable Yield Profit</div>
+            <div id="portClaimable" class="font-mono text-2xl font-bold text-emerald-400 mt-1">0.00 NCTR</div>
+            <div id="portClaimableGbp" class="text-xs text-emerald-300/70 font-mono">≈ £0.00</div>
+          </div>
+          <div class="bg-stone-950/90 border border-stone-800 rounded-xl p-4">
+            <div class="text-xs text-stone-400">Projected 1-Year Yield</div>
+            <div id="portAnnual" class="font-mono text-2xl font-bold text-amber-400 mt-1">0.00 NCTR</div>
+            <div id="portAnnualSub" class="text-xs text-stone-500 font-mono">Avg APY: 0.0%</div>
+          </div>
+          <div class="bg-stone-950/90 border border-stone-800 rounded-xl p-4">
+            <div class="text-xs text-stone-400">Total Claimed / Cashed Out</div>
+            <div id="portClaimedTotal" class="font-mono text-2xl font-bold text-sky-400 mt-1">0.00 NCTR</div>
+            <div id="portCashedOutGbp" class="text-xs text-stone-500 font-mono">Cashed out: £0.00</div>
+          </div>
+        </div>
+
+        <!-- Active Positions List -->
+        <div class="space-y-3 pt-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400">Your Staked Vault Positions</h4>
+          <div id="positionsList" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Interactive ROI & Profit Estimator -->
+      <div class="glass-card rounded-2xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xl font-bold text-white">Interactive Profit &amp; ROI Estimator</h3>
+            <p class="text-xs text-stone-400">See how much you could earn in 12 months from real-world vault yield + $NCTR growth.</p>
+          </div>
+          <span class="text-[11px] text-stone-500 italic">Illustrative simulation — not guaranteed financial advice</span>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-5">
+          <div class="space-y-2">
+            <label class="text-xs text-stone-300 font-semibold flex justify-between">
+              <span>Amount to Stake</span>
+              <span id="calcStakeLabel" class="font-mono text-amber-400">1,000 NCTR (£100)</span>
+            </label>
+            <input id="calcStakeRange" type="range" min="100" max="10000" step="100" value="1000" oninput="updateRoiCalculator()" class="w-full accent-emerald-400 cursor-pointer" />
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs text-stone-300 font-semibold flex justify-between">
+              <span>Vault Yield (Est. APY)</span>
+              <span id="calcApyLabel" class="font-mono text-emerald-400">11.4% APY</span>
+            </label>
+            <select id="calcVaultSelect" onchange="updateRoiCalculator()" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+              <option value="11.4">Agrivoltaic Solar Micro-Grid (11.4% APY)</option>
+              <option value="9.6">Norfolk Vegan Oat &amp; Hemp (9.6% APY)</option>
+              <option value="7.2">Kent Wild Bee Sanctuary (7.2% APY)</option>
+            </select>
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs text-stone-300 font-semibold flex justify-between">
+              <span>12-Month $NCTR Rate Scenario</span>
+              <span id="calcMultLabel" class="font-mono text-sky-400">1.5x (£0.15/NCTR)</span>
+            </label>
+            <input id="calcMultRange" type="range" min="1" max="5" step="0.25" value="1.5" oninput="updateRoiCalculator()" class="w-full accent-amber-400 cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-4 bg-stone-950/90 border border-stone-800 rounded-xl p-4">
+          <div>
+            <div class="text-xs text-stone-400">12-Month Yield Earned</div>
+            <div id="calcYieldOut" class="font-mono text-lg font-bold text-emerald-400 mt-0.5">+108.3 NCTR</div>
+            <div id="calcYieldGbp" class="text-xs text-stone-500">From real-world vault revenue</div>
+          </div>
+          <div>
+            <div class="text-xs text-stone-400">Projected Portfolio Value</div>
+            <div id="calcTotalValue" class="font-mono text-lg font-bold text-white mt-0.5">£158.75</div>
+            <div id="calcStartCost" class="text-xs text-stone-500">Starting stake: £100.00</div>
+          </div>
+          <div>
+            <div class="text-xs text-stone-400">Net Projected Profit</div>
+            <div id="calcNetProfit" class="font-mono text-lg font-bold text-amber-400 mt-0.5">+£58.75 (+58.8%)</div>
+            <div class="text-xs text-stone-500">Yield + token appreciation</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Minted Certificates Gallery -->
+    <div id="panel-certificates" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-2xl font-bold text-white">On-Chain Impact Certificates</h3>
+          <p class="text-sm text-stone-400">Every staked vault position mints a permanent, downloadable SVG Impact Certificate saved to disk.</p>
+        </div>
+        <button onclick="switchTab('studio')" class="text-xs bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 px-3.5 py-2 rounded-xl font-semibold cursor-pointer">
+          + Stake in Another Vault
+        </button>
+      </div>
+      <div id="certGallery" class="grid md:grid-cols-2 gap-6"></div>
+    </div>
+
+    <!-- TAB 4: Stage 2 Community Verification Queue + Pollinator Treasury Governance -->
+    <div id="panel-governance" class="hidden space-y-8">
+      <!-- Stage 2: Community Ground-Truth Verification Queue -->
+      <div class="space-y-4">
+        <div class="glass-card rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4 border-emerald-700/40">
+          <div class="max-w-2xl">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">Stage 2 Human Gate</span>
+              <h3 class="text-2xl font-bold text-white">Community Ground-Truth Verification Queue</h3>
+              <span class="info-tip">
+                <button type="button" class="info-tip-btn" aria-label="About Stage 2 Verification">i</button>
+                <span class="info-tip-box">
+                  <strong class="text-emerald-300 block mb-1">AI + Human-in-the-Loop Trust</strong>
+                  AI catches public greenwashing, while token holders verify offline local facts. Projects need <strong>3+ votes at ≥70% approval</strong> to graduate into Live Yield Vaults. Flagging a dishonest company pays a <strong>+15 NCTR Whistleblower Bounty</strong> if rejected.
+                </span>
+              </span>
+            </div>
+            <p class="text-sm text-stone-400 mt-1.5">
+              Companies that pass the Gemini AI Pre-Screen wait here for real people to verify offline practices and attach field evidence before investors can stake.
+            </p>
+          </div>
+          <div class="bg-stone-950 border border-emerald-500/30 rounded-xl px-4 py-3 text-right">
+            <div class="text-[11px] uppercase tracking-wider text-stone-400">Graduation Rule</div>
+            <div class="font-mono text-sm font-bold text-emerald-300">≥ 70% FOR (3+ Votes)</div>
+            <div class="text-[11px] text-amber-300">Whistleblower Bounty: +15 NCTR</div>
+          </div>
+        </div>
+        <div id="verificationQueueList" class="grid md:grid-cols-2 gap-5"></div>
+      </div>
+
+      <!-- Public Rejected & Flagged Companies Registry -->
+      <div class="space-y-4">
+        <div class="glass-card rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4 border-rose-900/50">
+          <div class="max-w-2xl">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/35">Public Transparency</span>
+              <h3 class="text-2xl font-bold text-white">Rejected &amp; Flagged Companies Registry</h3>
+            </div>
+            <p class="text-sm text-stone-400 mt-1">
+              Every company rejected by Stage 1 AI Ethical Screening or flagged down by Stage 2 Community Whistleblowers is permanently logged here with its scores and rejection notes.
+            </p>
+          </div>
+          <div class="bg-stone-950 border border-rose-500/30 rounded-xl px-4 py-2.5 text-right">
+            <div class="text-[11px] uppercase tracking-wider text-stone-400">Blocked Entities</div>
+            <div id="rejectedTotalCount" class="font-mono text-xl font-bold text-rose-400">0</div>
+          </div>
+        </div>
+        <div id="rejectedRegistryList" class="grid md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Pollinator Treasury DAO Grants -->
+      <div class="space-y-4">
+        <div class="glass-card rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 class="text-2xl font-bold text-white">Pollinator &amp; Rewilding Treasury DAO</h3>
+            <p class="text-sm text-stone-400 mt-1">50% of all protocol fees accumulate here. Commit 10 $NCTR to vote on real-world bee sanctuary &amp; vegan agriculture grants.</p>
+          </div>
+          <div class="bg-stone-950 border border-amber-500/30 rounded-xl px-5 py-3 text-right">
+            <div class="text-xs uppercase tracking-wider text-stone-400">Available Treasury Pool</div>
+            <div id="govTreasuryPool" class="font-mono text-2xl font-bold text-amber-400">14,250 NCTR</div>
+          </div>
+        </div>
+        <div id="proposalsList" class="grid md:grid-cols-3 gap-5"></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: On-Chain Ledger & Audit History -->
+    <div id="panel-ledger" class="hidden grid lg:grid-cols-2 gap-7">
+      <section class="glass-card rounded-2xl p-6 space-y-4">
+        <h3 class="text-xl font-bold text-white">Protocol Transaction Ledger</h3>
+        <div id="ledgerList" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+      </section>
+      <section class="glass-card rounded-2xl p-6 space-y-4">
+        <h3 class="text-xl font-bold text-white">Past AI Ethical Audits</h3>
+        <div id="auditHistoryList" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Buy / Cash Out Swap Modal -->
+  <div id="swapModal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-stone-900 border border-emerald-800/50 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold text-white">$NCTR Liquidity Desk</h3>
+        <button onclick="closeSwapModal()" class="text-stone-400 hover:text-white text-xl cursor-pointer">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 bg-stone-950 p-1 rounded-xl border border-stone-800">
+        <button id="swapTabBuy" onclick="setSwapMode('buy')" class="py-2 rounded-lg text-xs font-bold bg-amber-400 text-stone-950 cursor-pointer">Buy $NCTR (£ → NCTR)</button>
+        <button id="swapTabSell" onclick="setSwapMode('sell')" class="py-2 rounded-lg text-xs font-bold text-stone-400 hover:text-white cursor-pointer">Cash Out (NCTR → £)</button>
+      </div>
+
+      <p id="swapModeDesc" class="text-xs text-stone-400 leading-relaxed">
+        Zero-friction checkout: pay in GBP while the protocol automatically market-buys <strong class="text-amber-300">$NCTR</strong> from the bonding curve into your wallet.
+      </p>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <button onclick="setSwapAmount(250)" class="bg-stone-950 hover:border-amber-400 border border-stone-700 rounded-xl py-2.5 text-sm font-mono text-amber-300 cursor-pointer">250 NCTR</button>
+        <button onclick="setSwapAmount(500)" class="bg-stone-950 hover:border-amber-400 border border-stone-700 rounded-xl py-2.5 text-sm font-mono text-amber-300 cursor-pointer">500 NCTR</button>
+        <button onclick="setSwapAmount(1000)" class="bg-stone-950 hover:border-amber-400 border border-stone-700 rounded-xl py-2.5 text-sm font-mono text-amber-300 cursor-pointer">1,000 NCTR</button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-xs text-stone-400">$NCTR Amount</label>
+        <input id="swapAmountInput" type="number" min="1" max="100000" value="500" oninput="updateSwapEstimate()" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-4 py-3 font-mono text-white focus:outline-none focus:border-amber-400" />
+        <div class="flex justify-between text-xs text-stone-400 pt-1">
+          <span id="swapEstimateLabel">Estimated Fiat Checkout</span>
+          <span id="swapGbpEstimate" class="font-mono text-emerald-400 font-bold">£50.00</span>
+        </div>
+      </div>
+
+      <button id="swapSubmitBtn" onclick="executeSwap()" class="w-full bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold py-3 rounded-xl transition cursor-pointer">
+        Confirm Instant Swap
+      </button>
+    </div>
+  </div>
+
+  <!-- Gemini API Key Modal -->
+  <div id="apiModal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-stone-900 border border-emerald-800/50 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Connect Live Gemini 2.5 Flash API</h3>
+        <button onclick="closeApiModal()" class="text-stone-400 hover:text-white text-xl cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-stone-400 leading-relaxed">
+        Paste a free API key from <a href="https://aistudio.google.com/" target="_blank" class="text-emerald-400 underline">Google AI Studio</a> (no billing card required for Free Tier) to switch the Ethical Screener from Demo Mode to live Gemini 2.5 Flash.
+      </p>
+      <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." class="w-full bg-stone-950 border border-stone-700 rounded-xl px-4 py-3 font-mono text-sm text-white focus:outline-none focus:border-emerald-400" />
+      <div class="flex gap-2">
+        <button onclick="saveGeminiKey()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold py-2.5 rounded-xl text-sm transition cursor-pointer">
+          Save Key for Session
+        </button>
+        <button onclick="clearGeminiKey()" class="px-4 bg-stone-800 hover:bg-stone-700 text-stone-300 rounded-xl text-sm cursor-pointer">
+          Demo Mode
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Join / Sign In Modal -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-stone-900 border border-emerald-800/50 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold text-white">Join NECTAR Community</h3>
+        <button onclick="closeAuthModal()" class="text-stone-400 hover:text-white text-xl cursor-pointer">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 bg-stone-950 p-1 rounded-xl border border-stone-800">
+        <button id="authTabRegister" onclick="setAuthMode('register')" class="py-2 rounded-lg text-xs font-bold bg-emerald-400 text-stone-950 cursor-pointer">Join Free (+100 NCTR)</button>
+        <button id="authTabLogin" onclick="setAuthMode('login')" class="py-2 rounded-lg text-xs font-bold text-stone-400 hover:text-white cursor-pointer">Sign In</button>
+      </div>
+
+      <p id="authModeDesc" class="text-xs text-stone-400 leading-relaxed">
+        Create your free NECTAR member account to receive a <strong class="text-amber-300">100 NCTR Founding Member Grant</strong>—immediately audit companies, vote on Stage 2 Community Verification, and stake in Day-1 Yield Vaults.
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs text-stone-400">Username</label>
+          <input id="authUsername" type="text" placeholder="e.g. maya_green" class="w-full mt-1 bg-stone-950 border border-stone-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div>
+          <label class="text-xs text-stone-400">Password</label>
+          <input id="authPassword" type="password" placeholder="At least 6 characters" onkeydown="if(event.key==='Enter') submitAuth()" class="w-full mt-1 bg-stone-950 border border-stone-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+        </div>
+      </div>
+
+      <button id="authSubmitBtn" onclick="submitAuth()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold py-3 rounded-xl transition cursor-pointer">
+        Create Account &amp; Claim 100 NCTR
+      </button>
+    </div>
+  </div>
+
+  <!-- Certificate Lightbox Modal -->
+  <div id="certModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-stone-900 border border-emerald-800/50 rounded-2xl max-w-4xl w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="certModalTitle" class="font-bold text-white text-lg">Impact Certificate</h3>
+        <div class="flex items-center gap-3">
+          <a id="certDownloadLink" href="#" download class="bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs px-3.5 py-2 rounded-lg transition">
+            Download SVG
+          </a>
+          <button onclick="closeCertModal()" class="text-stone-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+        </div>
+      </div>
+      <div class="bg-stone-950 rounded-xl p-2 border border-stone-800">
+        <img id="certModalImg" src="" alt="Impact Certificate" class="w-full rounded-lg" />
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
