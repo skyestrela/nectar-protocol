@@ -46,6 +46,7 @@ class DBConnection:
     def _adapt(self, sql: str) -> str:
         if not self.pg:
             return sql
+        sql = sql.replace("%", "%%")
         sql = sql.replace("?", "%s")
         sql = re.sub(r"\bMAX\(0,\s*ROUND\(", "GREATEST(0, ROUND(", sql, flags=re.IGNORECASE)
         return sql
