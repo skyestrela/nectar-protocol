@@ -201,6 +201,9 @@ def init_db() -> None:
     # Non-destructive migrations for existing databases
     _ensure_column(cur, "protocol_state", "total_profit_claimed", "REAL NOT NULL DEFAULT 0")
     _ensure_column(cur, "protocol_state", "total_cashed_out_gbp", "REAL NOT NULL DEFAULT 0")
+    _ensure_column(cur, "protocol_state", "ops_treasury_balance", "REAL NOT NULL DEFAULT 7125")
+    _ensure_column(cur, "protocol_state", "ops_withdrawn_nctr", "REAL NOT NULL DEFAULT 0")
+    _ensure_column(cur, "protocol_state", "ops_withdrawn_gbp", "REAL NOT NULL DEFAULT 0")
     _ensure_column(cur, "vaults", "est_apy", "REAL NOT NULL DEFAULT 8.5")
     _ensure_column(cur, "vaults", "yield_source", "TEXT NOT NULL DEFAULT 'Verified green credit sales & protocol revenue share'")
     _ensure_column(cur, "vaults", "pool_type", "TEXT NOT NULL DEFAULT 'PARTNER'")
@@ -208,6 +211,7 @@ def init_db() -> None:
     _ensure_column(cur, "certificates", "user_id", "INTEGER NOT NULL DEFAULT 0")
     _ensure_column(cur, "audits", "user_id", "INTEGER NOT NULL DEFAULT 0")
     _ensure_column(cur, "transactions", "user_id", "INTEGER NOT NULL DEFAULT 0")
+    _ensure_column(cur, "transactions", "ops_nctr", "REAL NOT NULL DEFAULT 0")
 
     now = utc_now()
     cur.execute("SELECT COUNT(*) FROM protocol_state")
@@ -604,6 +608,9 @@ def get_full_state(user_id: int | None = None, gemini_configured: bool = False) 
             "circulating_supply": circulating,
             "total_burned": proto["total_burned"],
             "treasury_balance": proto["treasury_balance"],
+            "ops_treasury_balance": proto.get("ops_treasury_balance", 7125.0),
+            "ops_withdrawn_nctr": proto.get("ops_withdrawn_nctr", 0.0),
+            "ops_withdrawn_gbp": proto.get("ops_withdrawn_gbp", 0.0),
             "nctr_price_gbp": proto["nctr_price_gbp"],
             "member_count": member_count,
             "total_staked_nctr": total_staked,
@@ -728,18 +735,21 @@ def record_audit(user_id: int, description: str, result: dict, engine: str, cost
         conn.close()
         raise ValueError(f"Insufficient balance: need {cost_nctr} NCTR, have {user['wallet_balance']} NCTR.")
 
-    burn_part = round(cost_nctr * 0.5, 2)
-    treasury_part = round(cost_nctr * 0.5, 2)
+    # 40% Burn / 40% Pollinator Treasury / 20% Operations & Founder Treasury
+    burn_part = round(cost_nctr * 0.40, 2)
+    treasury_part = round(cost_nctr * 0.40, 2)
+    ops_part = round(cost_nctr - burn_part - treasury_part, 2)
     new_balance = round(user["wallet_balance"] - cost_nctr, 2)
     new_burned = round(proto["total_burned"] + burn_part, 2)
     new_treasury = round(proto["treasury_balance"] + treasury_part, 2)
+    new_ops = round(proto.get("ops_treasury_balance", 7125.0) + ops_part, 2)
     now = utc_now()
     tx_hash = make_tx_hash(f"audit:{user_id}:{result.get('project_name', 'unknown')}")
 
     cur.execute("UPDATE users SET wallet_balance = ? WHERE id = ?", (new_balance, user_id))
     cur.execute(
-        "UPDATE protocol_state SET total_burned = ?, treasury_balance = ?, updated_at = ? WHERE id = 1",
-        (new_burned, new_treasury, now),
+        "UPDATE protocol_state SET total_burned = ?, treasury_balance = ?, ops_treasury_balance = ?, updated_at = ? WHERE id = 1",
+        (new_burned, new_treasury, new_ops, now),
     )
     cur.execute(
         """
@@ -806,11 +816,14 @@ def fund_vault(user_id: int, vault_id: int, cert_generator_fn) -> dict:
 
     fee = round(cost * 0.05, 2)
     staked_principal = round(cost - fee, 2)
-    burn_part = round(fee * 0.5, 2)
-    treasury_part = round(fee * 0.5, 2)
+    # 40% Burn / 40% Pollinator Treasury / 20% Operations & Founder Treasury
+    burn_part = round(fee * 0.40, 2)
+    treasury_part = round(fee * 0.40, 2)
+    ops_part = round(fee - burn_part - treasury_part, 2)
     new_balance = round(user["wallet_balance"] - cost, 2)
     new_burned = round(proto["total_burned"] + burn_part, 2)
     new_treasury = round(proto["treasury_balance"] + treasury_part, 2)
+    new_ops = round(proto.get("ops_treasury_balance", 7125.0) + ops_part, 2)
     new_funded = round(vault["funded_nctr"] + staked_principal, 2)
     now = utc_now()
     tx_hash = make_tx_hash(f"vault:{user_id}:{vault_id}:{cost}")
@@ -835,8 +848,8 @@ def fund_vault(user_id: int, vault_id: int, cert_generator_fn) -> dict:
 
     cur.execute("UPDATE users SET wallet_balance = ? WHERE id = ?", (new_balance, user_id))
     cur.execute(
-        "UPDATE protocol_state SET total_burned = ?, treasury_balance = ?, updated_at = ? WHERE id = 1",
-        (new_burned, new_treasury, now),
+        "UPDATE protocol_state SET total_burned = ?, treasury_balance = ?, ops_treasury_balance = ?, updated_at = ? WHERE id = 1",
+        (new_burned, new_treasury, new_ops, now),
     )
     cur.execute("UPDATE vaults SET funded_nctr = ? WHERE id = ?", (new_funded, vault_id))
 
@@ -1048,18 +1061,20 @@ def vote_proposal(user_id: int, proposal_id: int, support: bool, vote_cost: floa
         raise ValueError(f"Token Gate Locked: Commit {int(vote_cost)} NCTR to vote on treasury grants.")
 
     proto = dict(cur.execute("SELECT * FROM protocol_state WHERE id = 1").fetchone())
-    burn_part = round(vote_cost * 0.5, 2)
-    treasury_part = round(vote_cost * 0.5, 2)
+    burn_part = round(vote_cost * 0.40, 2)
+    treasury_part = round(vote_cost * 0.40, 2)
+    ops_part = round(vote_cost - burn_part - treasury_part, 2)
     new_balance = round(user["wallet_balance"] - vote_cost, 2)
     new_burned = round(proto["total_burned"] + burn_part, 2)
     new_treasury = round(proto["treasury_balance"] + treasury_part, 2)
+    new_ops = round(proto.get("ops_treasury_balance", 7125.0) + ops_part, 2)
     now = utc_now()
     tx_hash = make_tx_hash(f"vote:{user_id}:{proposal_id}:{support}")
 
     cur.execute("UPDATE users SET wallet_balance = ? WHERE id = ?", (new_balance, user_id))
     cur.execute(
-        "UPDATE protocol_state SET total_burned = ?, treasury_balance = ?, updated_at = ? WHERE id = 1",
-        (new_burned, new_treasury, now),
+        "UPDATE protocol_state SET total_burned = ?, treasury_balance = ?, ops_treasury_balance = ?, updated_at = ? WHERE id = 1",
+        (new_burned, new_treasury, new_ops, now),
     )
     cur.execute(
         "INSERT INTO user_votes (user_id, target_type, target_id, support, created_at) VALUES (?, 'PROPOSAL', ?, ?, ?)",
@@ -1177,11 +1192,13 @@ def vote_verification_candidate(
         raise ValueError(f"Token Gate Locked: Commit {int(vote_cost)} NCTR skin-in-the-game to vote on project verification.")
 
     proto = dict(cur.execute("SELECT * FROM protocol_state WHERE id = 1").fetchone())
-    burn_part = round(vote_cost * 0.5, 2)
-    treasury_part = round(vote_cost * 0.5, 2)
+    burn_part = round(vote_cost * 0.40, 2)
+    treasury_part = round(vote_cost * 0.40, 2)
+    ops_part = round(vote_cost - burn_part - treasury_part, 2)
     new_balance = round(user["wallet_balance"] - vote_cost, 2)
     new_burned = round(proto["total_burned"] + burn_part, 2)
     new_treasury = round(proto["treasury_balance"] + treasury_part, 2)
+    new_ops = round(proto.get("ops_treasury_balance", 7125.0) + ops_part, 2)
     now = utc_now()
     tx_hash = make_tx_hash(f"verify:{user_id}:{queue_id}:{support}")
 
@@ -1235,8 +1252,8 @@ def vote_verification_candidate(
 
     cur.execute("UPDATE users SET wallet_balance = ? WHERE id = ?", (new_balance, user_id))
     cur.execute(
-        "UPDATE protocol_state SET total_burned = ?, treasury_balance = ?, updated_at = ? WHERE id = 1",
-        (new_burned, new_treasury, now),
+        "UPDATE protocol_state SET total_burned = ?, treasury_balance = ?, ops_treasury_balance = ?, updated_at = ? WHERE id = 1",
+        (new_burned, new_treasury, new_ops, now),
     )
     cur.execute(
         "INSERT INTO user_votes (user_id, target_type, target_id, support, created_at) VALUES (?, 'VERIFICATION', ?, ?, ?)",
@@ -1285,3 +1302,47 @@ def vote_verification_candidate(
     conn.close()
     sync_history_json()
     return {"candidate": updated, "new_status": new_status, "bounty_paid": bounty_paid}
+
+
+def withdraw_ops_treasury(amount_nctr: float, method: str = "Stripe -> UK Bank", destination: str = "Founder Operations Account") -> dict:
+    conn = get_conn()
+    cur = conn.cursor()
+    proto = dict(cur.execute("SELECT * FROM protocol_state WHERE id = 1").fetchone())
+    avail = float(proto.get("ops_treasury_balance", 0.0))
+    if amount_nctr <= 0 or amount_nctr > avail:
+        conn.close()
+        raise ValueError(f"Enter an amount between 1 and {avail:.2f} NCTR available in Operations Treasury.")
+
+    gbp_val = round(amount_nctr * float(proto["nctr_price_gbp"]), 2)
+    new_ops = round(avail - amount_nctr, 2)
+    new_w_nctr = round(float(proto.get("ops_withdrawn_nctr", 0.0)) + amount_nctr, 2)
+    new_w_gbp = round(float(proto.get("ops_withdrawn_gbp", 0.0)) + gbp_val, 2)
+    tx_hash = make_tx_hash(f"ops_withdraw:{amount_nctr}")
+    now = utc_now()
+
+    cur.execute(
+        """
+        UPDATE protocol_state
+        SET ops_treasury_balance = ?, ops_withdrawn_nctr = ?, ops_withdrawn_gbp = ?, updated_at = ?
+        WHERE id = 1
+        """,
+        (new_ops, new_w_nctr, new_w_gbp, now),
+    )
+    cur.execute(
+        """
+        INSERT INTO transactions (user_id, tx_hash, tx_type, title, amount_nctr, burned_nctr, treasury_nctr, ops_nctr, metadata, created_at)
+        VALUES (0, ?, 'OPS_WITHDRAWAL', ?, ?, 0, 0, ?, ?, ?)
+        """,
+        (
+            tx_hash,
+            f"Operations Payout ({method}): {amount_nctr:.0f} NCTR (≈ £{gbp_val:.2f}) → {destination}",
+            -amount_nctr,
+            -amount_nctr,
+            json.dumps({"method": method, "destination": destination, "gbp_value": gbp_val}),
+            now,
+        ),
+    )
+    conn.commit()
+    conn.close()
+    sync_history_json()
+    return {"tx_hash": tx_hash, "amount_nctr": amount_nctr, "gbp_value": gbp_val, "method": method}

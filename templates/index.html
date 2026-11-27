@@ -108,6 +108,10 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
+        <a href="/litepaper" class="text-xs px-3 py-2 rounded-xl border border-emerald-700/60 bg-emerald-950/60 hover:border-emerald-400 text-emerald-300 font-semibold transition flex items-center gap-1.5">
+          📄 Litepaper (PDF)
+        </a>
+
         <button id="aiEngineBadge" onclick="openApiModal()" class="text-xs px-3 py-2 rounded-xl border border-stone-700 bg-stone-900/90 hover:border-emerald-500/50 text-stone-300 transition cursor-pointer flex items-center gap-1.5">
           <span id="aiDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="aiEngineText">Charter Engine (Demo)</span>
@@ -150,7 +154,14 @@
       <div class="max-w-2xl space-y-3">
         <div class="flex flex-wrap items-center gap-2">
           <span class="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-widest bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 px-3 py-1 rounded-full">
-            7.2% – 11.4% Est. Real-World Yield • 50% Fee Burn
+            40% Burn • 40% Pollinator Treasury • 20% Operations
+            <span class="info-tip">
+              <button type="button" class="info-tip-btn" aria-label="About 40/40/20 Fee Split">i</button>
+              <span class="info-tip-box">
+                <strong class="text-emerald-300 block mb-1">Transparent 40 / 40 / 20 Fee Split</strong>
+                Every protocol fee (AI audits, 5% vault fee, governance votes) splits automatically: <strong>40% permanently burned</strong> (reduces supply), <strong>40% Pollinator Treasury</strong> (community bee &amp; vegan grants), and <strong>20% Operations &amp; Founder Treasury</strong> (hosting, Gemini AI, legal compliance &amp; sustainable operations).
+              </span>
+            </span>
           </span>
           <span class="inline-flex items-center gap-1.5 text-xs font-mono bg-stone-900 text-amber-300 border border-amber-500/30 px-3 py-1 rounded-full">
             🐝 <span id="memberCountBadge">0</span> Community Members
@@ -198,8 +209,8 @@
             <span class="info-tip">
               <button type="button" class="info-tip-btn" aria-label="About Total Burned">i</button>
               <span class="info-tip-box">
-                <strong class="text-rose-300 block mb-1">Deflationary Supply Burn</strong>
-                50% of every AI audit fee and vault fee is permanently destroyed (removed from circulation forever). Lower supply with growing demand supports long-term $NCTR value for holders.
+                <strong class="text-rose-300 block mb-1">Deflationary Supply Burn (40% of Fees)</strong>
+                40% of every AI audit, vault stake, and vote fee is permanently destroyed (removed from circulation forever). Lower supply with growing demand supports long-term $NCTR scarcity.
               </span>
             </span>
           </div>
@@ -214,8 +225,8 @@
             <span class="info-tip">
               <button type="button" class="info-tip-btn" aria-label="About Pollinator Treasury">i</button>
               <span class="info-tip-box">
-                <strong class="text-amber-300 block mb-1">Community-Governed Impact Pool</strong>
-                The other 50% of protocol fees accumulate here to fund wild bee sanctuaries and stock-free vegan transitions. $NCTR holders vote on which grants receive funding.
+                <strong class="text-amber-300 block mb-1">Community Impact Pool (40% of Fees)</strong>
+                40% of protocol fees accumulate here to fund wild bee sanctuaries and stock-free vegan transitions. $NCTR holders vote on which grants receive funding. (The remaining 20% funds Protocol Operations.)
               </span>
             </span>
           </div>
@@ -562,16 +573,65 @@
       </div>
     </div>
 
-    <!-- TAB 5: On-Chain Ledger & Audit History -->
-    <div id="panel-ledger" class="hidden grid lg:grid-cols-2 gap-7">
-      <section class="glass-card rounded-2xl p-6 space-y-4">
-        <h3 class="text-xl font-bold text-white">Protocol Transaction Ledger</h3>
-        <div id="ledgerList" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+    <!-- TAB 5: On-Chain Ledger, Operations Treasury & Audit History -->
+    <div id="panel-ledger" class="hidden space-y-6">
+      <!-- Founder Operations & Sustainability Treasury Panel -->
+      <section class="glass-card rounded-2xl p-6 border-sky-800/50 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="max-w-2xl">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/35">20% Fee Allocation</span>
+              <h3 class="text-xl font-bold text-white">Founder &amp; Operations Treasury</h3>
+              <span class="info-tip">
+                <button type="button" class="info-tip-btn" aria-label="About Operations Treasury">i</button>
+                <span class="info-tip-box">
+                  <strong class="text-sky-300 block mb-1">How Operations Are Funded &amp; Withdrawn</strong>
+                  20% of all protocol fees accumulate here to pay for hosting, Gemini AI, security, and founder sustainability. In live production, GBP payments settle in your <strong>Stripe/LemonSqueezy balance</strong> (auto-payout to UK bank), while on-chain fees settle in your <strong>Founder Phantom/Pera wallet</strong> (withdraw via Kraken/Coinbase/Revolut).
+                </span>
+              </span>
+            </div>
+            <p class="text-xs text-stone-400 mt-1">
+              Every operations withdrawal is logged transparently on the public ledger below. Demo Founder PIN: <code class="text-sky-300 font-mono">nectar-admin</code> (override via <code class="font-mono">ADMIN_PIN</code> env var).
+            </p>
+          </div>
+          <div class="flex gap-3">
+            <div class="bg-stone-950 border border-sky-800/50 rounded-xl px-4 py-2.5 text-right">
+              <div class="text-[11px] uppercase tracking-wider text-stone-400">Available Ops Balance</div>
+              <div id="opsBalanceNctr" class="font-mono text-lg font-bold text-sky-400">7,125 NCTR</div>
+              <div id="opsBalanceGbp" class="text-[11px] font-mono text-stone-400">≈ £712.50</div>
+            </div>
+            <div class="bg-stone-950 border border-stone-800 rounded-xl px-4 py-2.5 text-right">
+              <div class="text-[11px] uppercase tracking-wider text-stone-400">Total Withdrawn</div>
+              <div id="opsWithdrawnGbp" class="font-mono text-lg font-bold text-emerald-400">£0.00</div>
+              <div id="opsWithdrawnNctr" class="text-[11px] font-mono text-stone-500">0 NCTR</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-4 gap-3 pt-1">
+          <input id="opsAmountInput" type="number" min="1" value="250" placeholder="Amount (NCTR)" class="bg-stone-950 border border-stone-700 rounded-xl px-3.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
+          <select id="opsMethodSelect" class="bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400">
+            <option value="Stripe -> UK Bank">Stripe / LemonSqueezy → UK Bank</option>
+            <option value="Phantom -> Kraken -> UK Bank">Phantom Wallet → Kraken → UK Bank</option>
+            <option value="Hosting & AI Infrastructure">Hosting &amp; Gemini AI Costs</option>
+          </select>
+          <input id="opsPinInput" type="password" placeholder="Founder PIN (nectar-admin)" class="bg-stone-950 border border-stone-700 rounded-xl px-3.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
+          <button onclick="withdrawOps()" class="bg-sky-500 hover:bg-sky-400 text-stone-950 font-bold text-xs py-2 px-4 rounded-xl transition cursor-pointer">
+            Record Ops Payout
+          </button>
+        </div>
       </section>
-      <section class="glass-card rounded-2xl p-6 space-y-4">
-        <h3 class="text-xl font-bold text-white">Past AI Ethical Audits</h3>
-        <div id="auditHistoryList" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
-      </section>
+
+      <div class="grid lg:grid-cols-2 gap-7">
+        <section class="glass-card rounded-2xl p-6 space-y-4">
+          <h3 class="text-xl font-bold text-white">Protocol Transaction Ledger</h3>
+          <div id="ledgerList" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+        </section>
+        <section class="glass-card rounded-2xl p-6 space-y-4">
+          <h3 class="text-xl font-bold text-white">Past AI Ethical Audits</h3>
+          <div id="auditHistoryList" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
+        </section>
+      </div>
     </div>
 
   </main>

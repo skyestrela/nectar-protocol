@@ -50,6 +50,29 @@ def index():
     return render_template("index.html")
 
 
+@app.route("/litepaper")
+def litepaper():
+    return render_template("litepaper.html")
+
+
+@app.route("/api/ops/withdraw", methods=["POST"])
+def api_ops_withdraw():
+    data = request.get_json() or {}
+    expected_pin = os.environ.get("ADMIN_PIN", "nectar-admin").strip()
+    provided_pin = (data.get("admin_pin") or "").strip()
+    if provided_pin != expected_pin:
+        return jsonify({"error": "Invalid Founder Operations PIN. (Default demo PIN: nectar-admin)"}), 403
+    try:
+        amount = float(data.get("amount_nctr", 0))
+        method = (data.get("method") or "Stripe -> UK Bank").strip()
+        destination = (data.get("destination") or "Founder UK Bank Account").strip()
+        payout = db.withdraw_ops_treasury(amount, method=method, destination=destination)
+        uid = require_auth()
+        return jsonify({"payout": payout, **db.get_full_state(user_id=uid, gemini_configured=bool(RUNTIME_GEMINI_KEY))})
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+
+
 @app.route("/api/health", methods=["GET"])
 def api_health():
     return jsonify({"ok": True, "service": "nectar-protocol"})

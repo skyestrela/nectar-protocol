@@ -147,6 +147,15 @@ function renderAll() {
   document.getElementById("metricTreasury").textContent = `${Number(s.treasury_balance).toLocaleString()} NCTR`;
   document.getElementById("govTreasuryPool").textContent = `${Number(s.treasury_balance).toLocaleString()} NCTR`;
 
+  const opsBal = Number(s.ops_treasury_balance || 0);
+  const opsBalEl = document.getElementById("opsBalanceNctr");
+  if (opsBalEl) {
+    opsBalEl.textContent = `${opsBal.toLocaleString()} NCTR`;
+    document.getElementById("opsBalanceGbp").textContent = `≈ £${(opsBal * price).toFixed(2)}`;
+    document.getElementById("opsWithdrawnGbp").textContent = `£${Number(s.ops_withdrawn_gbp || 0).toFixed(2)}`;
+    document.getElementById("opsWithdrawnNctr").textContent = `${Number(s.ops_withdrawn_nctr || 0).toLocaleString()} NCTR`;
+  }
+
   const claimable = Number(s.claimable_yield_nctr || 0);
   const staked = Number(s.total_staked_nctr || 0);
   document.getElementById("metricClaimable").textContent = `+${claimable.toFixed(2)} NCTR`;
@@ -897,6 +906,22 @@ async function logoutUser() {
   const res = await fetch("/api/auth/logout", { method: "POST" });
   syncFromPayload(await res.json());
   showToast("Signed out. You can still browse public vaults and registries.", "info");
+}
+
+async function withdrawOps() {
+  const amount = parseFloat(document.getElementById("opsAmountInput").value || "0");
+  const method = document.getElementById("opsMethodSelect").value;
+  const pin = document.getElementById("opsPinInput").value.trim();
+  const res = await fetch("/api/ops/withdraw", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ amount_nctr: amount, method, destination: "Founder UK Account", admin_pin: pin }),
+  });
+  const data = await res.json();
+  if (!res.ok) return showToast(data.error || "Operations payout failed", "error");
+  syncFromPayload(data);
+  document.getElementById("opsPinInput").value = "";
+  showToast(`Recorded Operations Payout: ${data.payout.amount_nctr} NCTR (≈ £${data.payout.gbp_value.toFixed(2)}) via ${data.payout.method}.`);
 }
 
 // Swap / Cash Out Modal
