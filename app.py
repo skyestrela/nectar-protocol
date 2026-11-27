@@ -55,20 +55,53 @@ def litepaper():
     return render_template("litepaper.html")
 
 
+@app.route("/admin")
+def admin_page():
+    return render_template("admin.html")
+
+
+def is_admin() -> bool:
+    return bool(session.get("is_admin"))
+
+
+@app.route("/api/admin/login", methods=["POST"])
+def api_admin_login():
+    data = request.get_json() or {}
+    expected = (os.environ.get("ADMIN_PASSWORD") or os.environ.get("ADMIN_PIN") or "nectar-admin").strip()
+    provided = (data.get("password") or "").strip()
+    if not provided or provided != expected:
+        return jsonify({"error": "Invalid Founder Admin password."}), 401
+    session["is_admin"] = True
+    full = db.get_full_state(user_id=require_auth(), gemini_configured=bool(RUNTIME_GEMINI_KEY))
+    return jsonify({"authenticated": True, "members": db.list_users(), **full})
+
+
+@app.route("/api/admin/logout", methods=["POST"])
+def api_admin_logout():
+    session.pop("is_admin", None)
+    return jsonify({"authenticated": False})
+
+
+@app.route("/api/admin/state", methods=["GET"])
+def api_admin_state():
+    if not is_admin():
+        return jsonify({"authenticated": False}), 401
+    full = db.get_full_state(user_id=require_auth(), gemini_configured=bool(RUNTIME_GEMINI_KEY))
+    return jsonify({"authenticated": True, "members": db.list_users(), **full})
+
+
 @app.route("/api/ops/withdraw", methods=["POST"])
 def api_ops_withdraw():
+    if not is_admin():
+        return jsonify({"error": "Founder Admin login required at /admin."}), 403
     data = request.get_json() or {}
-    expected_pin = os.environ.get("ADMIN_PIN", "nectar-admin").strip()
-    provided_pin = (data.get("admin_pin") or "").strip()
-    if provided_pin != expected_pin:
-        return jsonify({"error": "Invalid Founder Operations PIN. (Default demo PIN: nectar-admin)"}), 403
     try:
         amount = float(data.get("amount_nctr", 0))
-        method = (data.get("method") or "Stripe -> UK Bank").strip()
-        destination = (data.get("destination") or "Founder UK Bank Account").strip()
+        method = (data.get("method") or "Stripe -> Revolut / UK Bank").strip()
+        destination = (data.get("destination") or "Founder Business Account").strip()
         payout = db.withdraw_ops_treasury(amount, method=method, destination=destination)
-        uid = require_auth()
-        return jsonify({"payout": payout, **db.get_full_state(user_id=uid, gemini_configured=bool(RUNTIME_GEMINI_KEY))})
+        full = db.get_full_state(user_id=require_auth(), gemini_configured=bool(RUNTIME_GEMINI_KEY))
+        return jsonify({"payout": payout, "members": db.list_users(), **full})
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
 
@@ -129,6 +162,8 @@ def api_logout():
 @app.route("/api/config/gemini-key", methods=["POST"])
 def api_set_gemini_key():
     global RUNTIME_GEMINI_KEY
+    if not is_admin():
+        return jsonify({"error": "Founder Admin login required at /admin."}), 403
     data = request.get_json() or {}
     RUNTIME_GEMINI_KEY = (data.get("api_key") or "").strip()
     return jsonify({"ok": True, "gemini_configured": bool(RUNTIME_GEMINI_KEY)})

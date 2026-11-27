@@ -112,10 +112,10 @@
           📄 Litepaper (PDF)
         </a>
 
-        <button id="aiEngineBadge" onclick="openApiModal()" class="text-xs px-3 py-2 rounded-xl border border-stone-700 bg-stone-900/90 hover:border-emerald-500/50 text-stone-300 transition cursor-pointer flex items-center gap-1.5">
+        <span id="aiEngineBadge" class="text-xs px-3 py-2 rounded-xl border border-stone-800 bg-stone-900/90 text-stone-300 flex items-center gap-1.5">
           <span id="aiDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="aiEngineText">Charter Engine (Demo)</span>
-        </button>
+        </span>
 
         <div id="guestAuthControls" class="flex items-center gap-2">
           <button onclick="openAuthModal('login')" class="text-xs px-3.5 py-2 rounded-xl border border-stone-700 bg-stone-900 hover:border-emerald-500/50 text-stone-200 font-semibold transition cursor-pointer">
@@ -575,28 +575,28 @@
 
     <!-- TAB 5: On-Chain Ledger, Operations Treasury & Audit History -->
     <div id="panel-ledger" class="hidden space-y-6">
-      <!-- Founder Operations & Sustainability Treasury Panel -->
-      <section class="glass-card rounded-2xl p-6 border-sky-800/50 space-y-4">
-        <div class="flex flex-wrap items-start justify-between gap-4">
+      <!-- Public Read-Only Operations Treasury Transparency Banner -->
+      <section class="glass-card rounded-2xl p-6 border-sky-800/50">
+        <div class="flex flex-wrap items-center justify-between gap-4">
           <div class="max-w-2xl">
             <div class="flex items-center gap-2">
-              <span class="text-[11px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/35">20% Fee Allocation</span>
-              <h3 class="text-xl font-bold text-white">Founder &amp; Operations Treasury</h3>
+              <span class="text-[11px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/35">20% Fee Allocation • Public Read-Only</span>
+              <h3 class="text-xl font-bold text-white">Operations &amp; Sustainability Treasury</h3>
               <span class="info-tip">
                 <button type="button" class="info-tip-btn" aria-label="About Operations Treasury">i</button>
                 <span class="info-tip-box">
-                  <strong class="text-sky-300 block mb-1">How Operations Are Funded &amp; Withdrawn</strong>
-                  20% of all protocol fees accumulate here to pay for hosting, Gemini AI, security, and founder sustainability. In live production, GBP payments settle in your <strong>Stripe/LemonSqueezy balance</strong> (auto-payout to UK bank), while on-chain fees settle in your <strong>Founder Phantom/Pera wallet</strong> (withdraw via Kraken/Coinbase/Revolut).
+                  <strong class="text-sky-300 block mb-1">Transparent 20% Operations Share</strong>
+                  20% of all protocol fees accumulate here to cover hosting, Gemini AI infrastructure, legal compliance, and sustainable operations. Withdrawals are restricted to the private Founder Admin portal and logged publicly below.
                 </span>
               </span>
             </div>
             <p class="text-xs text-stone-400 mt-1">
-              Every operations withdrawal is logged transparently on the public ledger below. Demo Founder PIN: <code class="text-sky-300 font-mono">nectar-admin</code> (override via <code class="font-mono">ADMIN_PIN</code> env var).
+              Full public transparency: every operations payout is recorded permanently on the protocol ledger below.
             </p>
           </div>
           <div class="flex gap-3">
             <div class="bg-stone-950 border border-sky-800/50 rounded-xl px-4 py-2.5 text-right">
-              <div class="text-[11px] uppercase tracking-wider text-stone-400">Available Ops Balance</div>
+              <div class="text-[11px] uppercase tracking-wider text-stone-400">Operations Balance</div>
               <div id="opsBalanceNctr" class="font-mono text-lg font-bold text-sky-400">7,125 NCTR</div>
               <div id="opsBalanceGbp" class="text-[11px] font-mono text-stone-400">≈ £712.50</div>
             </div>
@@ -606,19 +606,6 @@
               <div id="opsWithdrawnNctr" class="text-[11px] font-mono text-stone-500">0 NCTR</div>
             </div>
           </div>
-        </div>
-
-        <div class="grid sm:grid-cols-4 gap-3 pt-1">
-          <input id="opsAmountInput" type="number" min="1" value="250" placeholder="Amount (NCTR)" class="bg-stone-950 border border-stone-700 rounded-xl px-3.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
-          <select id="opsMethodSelect" class="bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400">
-            <option value="Stripe -> UK Bank">Stripe / LemonSqueezy → UK Bank</option>
-            <option value="Phantom -> Kraken -> UK Bank">Phantom Wallet → Kraken → UK Bank</option>
-            <option value="Hosting & AI Infrastructure">Hosting &amp; Gemini AI Costs</option>
-          </select>
-          <input id="opsPinInput" type="password" placeholder="Founder PIN (nectar-admin)" class="bg-stone-950 border border-stone-700 rounded-xl px-3.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
-          <button onclick="withdrawOps()" class="bg-sky-500 hover:bg-sky-400 text-stone-950 font-bold text-xs py-2 px-4 rounded-xl transition cursor-pointer">
-            Record Ops Payout
-          </button>
         </div>
       </section>
 

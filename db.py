@@ -508,6 +508,13 @@ def get_user(user_id: int | None) -> dict | None:
     return _safe_user(row)
 
 
+def list_users() -> list[dict]:
+    conn = get_conn()
+    rows = conn.execute("SELECT * FROM users ORDER BY id DESC").fetchall()
+    conn.close()
+    return [_safe_user(r) for r in rows]
+
+
 def sync_history_json() -> None:
     conn = get_conn()
     cur = conn.cursor()

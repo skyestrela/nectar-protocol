@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NECTAR Protocol — Founder Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #060d0b; }
+    h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="text-stone-100 min-h-screen antialiased">
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-md rounded-xl border px-4 py-3 text-sm font-medium shadow-2xl"></div>
+
+  <nav class="border-b border-emerald-900/40 bg-[#060d0b]/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-5 py-3.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/40 text-sky-300 font-mono text-xs font-bold">FOUNDER ADMIN</span>
+        <span class="font-bold text-white">NECTAR Protocol ($NCTR)</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="/" class="text-xs text-emerald-300 hover:text-emerald-200 font-semibold">← Public App</a>
+        <button id="adminLogoutBtn" onclick="adminLogout()" class="hidden text-xs px-3 py-1.5 rounded-lg border border-stone-700 hover:border-rose-500 text-stone-300 hover:text-rose-300 cursor-pointer">Sign Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Admin Login Gate -->
+  <main id="loginGate" class="max-w-md mx-auto px-5 py-20">
+    <div class="bg-stone-900/90 border border-emerald-900/50 rounded-2xl p-7 space-y-5 shadow-2xl">
+      <div>
+        <h1 class="text-2xl font-bold text-white">Founder Admin Login</h1>
+        <p class="text-xs text-stone-400 mt-1">Manage Operations Treasury payouts, live Gemini API configuration, and community members.</p>
+      </div>
+      <div class="space-y-2">
+        <label class="text-xs text-stone-400">Admin Password</label>
+        <input id="adminPassword" type="password" placeholder="Enter ADMIN_PASSWORD" onkeydown="if(event.key==='Enter') adminLogin()" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-4 py-3 text-sm font-mono text-white focus:outline-none focus:border-sky-400" />
+      </div>
+      <button onclick="adminLogin()" class="w-full bg-sky-500 hover:bg-sky-400 text-stone-950 font-bold py-3 rounded-xl text-sm transition cursor-pointer">
+        Unlock Founder Dashboard
+      </button>
+      <p class="text-[11px] text-stone-500 text-center">Set <code class="font-mono text-stone-400">ADMIN_PASSWORD</code> in your Render environment variables before public launch.</p>
+    </div>
+  </main>
+
+  <!-- Admin Dashboard Content -->
+  <main id="adminContent" class="hidden max-w-6xl mx-auto px-5 py-8 space-y-7">
+    <!-- Top KPI Strip -->
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-stone-900/80 border border-sky-800/50 rounded-2xl p-5">
+        <div class="text-xs text-sky-300 uppercase tracking-wider">Operations Balance (20%)</div>
+        <div id="admOpsBal" class="font-mono text-2xl font-bold text-white mt-1">0 NCTR</div>
+        <div id="admOpsGbp" class="text-xs font-mono text-sky-300/80">≈ £0.00</div>
+      </div>
+      <div class="bg-stone-900/80 border border-emerald-800/50 rounded-2xl p-5">
+        <div class="text-xs text-emerald-300 uppercase tracking-wider">Total Ops Withdrawn</div>
+        <div id="admWithdrawnGbp" class="font-mono text-2xl font-bold text-emerald-400 mt-1">£0.00</div>
+        <div id="admWithdrawnNctr" class="text-xs font-mono text-stone-400">0 NCTR</div>
+      </div>
+      <div class="bg-stone-900/80 border border-stone-800 rounded-2xl p-5">
+        <div class="text-xs text-stone-400 uppercase tracking-wider">Community Members</div>
+        <div id="admMembersCount" class="font-mono text-2xl font-bold text-amber-400 mt-1">0</div>
+        <div class="text-xs text-stone-500">Registered accounts</div>
+      </div>
+      <div class="bg-stone-900/80 border border-stone-800 rounded-2xl p-5">
+        <div class="text-xs text-stone-400 uppercase tracking-wider">AI Screener Engine</div>
+        <div id="admAiStatus" class="font-mono text-base font-bold text-amber-300 mt-2">Demo Mode</div>
+        <div class="text-xs text-stone-500">Gemini 2.5 Flash Free Tier</div>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6">
+      <!-- Operations Payout Control -->
+      <section class="bg-stone-900/80 border border-sky-900/50 rounded-2xl p-6 space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-white">Record Operations Treasury Payout</h2>
+          <p class="text-xs text-stone-400 mt-1">Every payout is transparently logged on the public protocol ledger.</p>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="text-xs text-stone-400">Amount ($NCTR)</label>
+            <input id="payoutAmount" type="number" min="1" value="250" class="w-full mt-1 bg-stone-950 border border-stone-700 rounded-xl px-4 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label class="text-xs text-stone-400">Payout Channel</label>
+            <select id="payoutMethod" class="w-full mt-1 bg-stone-950 border border-stone-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400">
+              <option value="Stripe -> Revolut Business">Stripe / LemonSqueezy → Revolut Business / UK Bank</option>
+              <option value="Phantom -> Revolut / Kraken -> UK Bank">Phantom Wallet → Revolut / Kraken → UK Bank</option>
+              <option value="Hosting & AI Infrastructure">Hosting &amp; Gemini AI Infrastructure</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs text-stone-400">Destination Label</label>
+            <input id="payoutDest" type="text" value="Founder Revolut Business Account" class="w-full mt-1 bg-stone-950 border border-stone-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <button onclick="recordPayout()" class="w-full bg-sky-500 hover:bg-sky-400 text-stone-950 font-bold py-3 rounded-xl text-sm transition cursor-pointer">
+            Record Operations Payout
+          </button>
+        </div>
+      </section>
+
+      <!-- Gemini API Key Manager -->
+      <section class="bg-stone-900/80 border border-emerald-900/50 rounded-2xl p-6 space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-white">Live Gemini 2.5 Flash API Key</h2>
+          <p class="text-xs text-stone-400 mt-1">Paste your free <a href="https://aistudio.google.com/" target="_blank" class="text-emerald-400 underline">Google AI Studio</a> key (no billing card required) to power live ethical audits for all users. Only admins can modify this.</p>
+        </div>
+        <input id="adminGeminiKey" type="password" placeholder="AIzaSy..." class="w-full bg-stone-950 border border-stone-700 rounded-xl px-4 py-3 text-sm font-mono text-white focus:outline-none focus:border-emerald-400" />
+        <div class="flex gap-2.5">
+          <button onclick="saveAdminGeminiKey()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold py-2.5 rounded-xl text-sm transition cursor-pointer">Activate Live Gemini AI</button>
+          <button onclick="clearAdminGeminiKey()" class="px-4 bg-stone-800 hover:bg-stone-700 text-stone-300 rounded-xl text-xs font-semibold cursor-pointer">Reset to Demo</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Registered Members Table -->
+    <section class="bg-stone-900/80 border border-stone-800 rounded-2xl p-6 space-y-4">
+      <h2 class="text-lg font-bold text-white">Registered Community Members</h2>
+      <div id="membersTable" class="space-y-2 text-xs"></div>
+    </section>
+  </main>
+
+  <script>
+    function toast(msg, type = "ok") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "fixed bottom-5 right-5 z-50 max-w-md rounded-xl border px-4 py-3 text-sm font-medium shadow-2xl";
+      el.classList.add(type === "err" ? "bg-rose-950" : "bg-emerald-950", type === "err" ? "border-rose-500/50" : "border-emerald-500/50", type === "err" ? "text-rose-200" : "text-emerald-200");
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 4000);
+    }
+
+    function renderAdmin(data) {
+      document.getElementById("loginGate").classList.add("hidden");
+      document.getElementById("adminContent").classList.remove("hidden");
+      document.getElementById("adminLogoutBtn").classList.remove("hidden");
+
+      const s = data.state;
+      const price = Number(s.nctr_price_gbp || 0.1);
+      const opsBal = Number(s.ops_treasury_balance || 0);
+      document.getElementById("admOpsBal").textContent = `${opsBal.toLocaleString()} NCTR`;
+      document.getElementById("admOpsGbp").textContent = `≈ £${(opsBal * price).toFixed(2)}`;
+      document.getElementById("admWithdrawnGbp").textContent = `£${Number(s.ops_withdrawn_gbp || 0).toFixed(2)}`;
+      document.getElementById("admWithdrawnNctr").textContent = `${Number(s.ops_withdrawn_nctr || 0).toLocaleString()} NCTR`;
+      document.getElementById("admMembersCount").textContent = `${(data.members || []).length}`;
+      document.getElementById("admAiStatus").textContent = s.gemini_configured ? "Gemini 2.5 Flash (LIVE)" : "Charter Engine (Demo)";
+
+      const list = document.getElementById("membersTable");
+      if (!data.members || !data.members.length) {
+        list.innerHTML = `<p class="text-stone-500 italic">No registered members yet.</p>`;
+      } else {
+        list.innerHTML = data.members.map(m => `
+          <div class="bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="font-bold text-white">@${m.username}</span>
+              <span class="font-mono text-stone-500 ml-2">${m.wallet_address}</span>
+            </div>
+            <div class="font-mono text-amber-400 font-bold">${Number(m.wallet_balance).toLocaleString()} NCTR <span class="text-stone-500 font-normal ml-2">Joined ${m.created_at}</span></div>
+          </div>
+        `).join("");
+      }
+    }
+
+    async function checkAdmin() {
+      const res = await fetch("/api/admin/state");
+      if (res.ok) renderAdmin(await res.json());
+    }
+
+    async function adminLogin() {
+      const password = document.getElementById("adminPassword").value;
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password })
+      });
+      const data = await res.json();
+      if (!res.ok) return toast(data.error || "Login failed", "err");
+      document.getElementById("adminPassword").value = "";
+      renderAdmin(data);
+      toast("Founder Admin Dashboard unlocked.");
+    }
+
+    async function adminLogout() {
+      await fetch("/api/admin/logout", { method: "POST" });
+      location.reload();
+    }
+
+    async function recordPayout() {
+      const amount = parseFloat(document.getElementById("payoutAmount").value || "0");
+      const method = document.getElementById("payoutMethod").value;
+      const destination = document.getElementById("payoutDest").value.trim();
+      const res = await fetch("/api/ops/withdraw", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount_nctr: amount, method, destination })
+      });
+      const data = await res.json();
+      if (!res.ok) return toast(data.error || "Payout failed", "err");
+      renderAdmin(data);
+      toast(`Recorded payout: ${data.payout.amount_nctr} NCTR (≈ £${data.payout.gbp_value.toFixed(2)}) via ${data.payout.method}`);
+    }
+
+    async function saveAdminGeminiKey() {
+      const key = document.getElementById("adminGeminiKey").value.trim();
+      const res = await fetch("/api/config/gemini-key", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ api_key: key })
+      });
+      if (!res.ok) return toast("Failed to update key", "err");
+      await checkAdmin();
+      toast(key ? "Live Gemini 2.5 Flash API activated!" : "Switched to Charter Engine (Demo).");
+    }
+
+    async function clearAdminGeminiKey() {
+      document.getElementById("adminGeminiKey").value = "";
+      await saveAdminGeminiKey();
+    }
+
+    document.addEventListener("DOMContentLoaded", checkAdmin);
+  </script>
+</body>
+</html>
