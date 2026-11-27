@@ -118,17 +118,14 @@
         </span>
 
         <div id="guestAuthControls" class="flex items-center gap-2">
-          <button onclick="openAuthModal('login')" class="text-xs px-3.5 py-2 rounded-xl border border-stone-700 bg-stone-900 hover:border-emerald-500/50 text-stone-200 font-semibold transition cursor-pointer">
-            Sign In
-          </button>
-          <button onclick="openAuthModal('register')" class="bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-stone-950 font-bold px-4 py-2 rounded-xl text-xs transition shadow-lg shadow-emerald-500/15 cursor-pointer">
-            Join Free (+100 NCTR)
+          <button onclick="openAuthModal()" class="bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-stone-950 font-bold px-4 py-2 rounded-xl text-xs transition shadow-lg shadow-emerald-500/15 cursor-pointer">
+            👻 Connect Wallet (+100 NCTR)
           </button>
         </div>
 
         <div id="memberAuthControls" class="hidden flex flex-wrap items-center gap-2">
-          <button id="walletBtn" onclick="connectPhantom()" class="text-xs px-3 py-2 rounded-xl border border-stone-700 bg-stone-900/90 hover:border-amber-400/50 text-stone-300 transition cursor-pointer font-mono">
-            <span id="walletAddr">@member</span>
+          <button id="walletBtn" onclick="openAuthModal()" class="text-xs px-3 py-2 rounded-xl border border-stone-700 bg-stone-900/90 hover:border-amber-400/50 text-stone-300 transition cursor-pointer font-mono">
+            <span id="walletAddr">NCTR...</span>
           </button>
 
           <div class="bg-stone-900 border border-emerald-800/50 px-3.5 py-2 rounded-xl text-sm flex items-center gap-2">
@@ -141,7 +138,7 @@
           </button>
 
           <button onclick="logoutUser()" class="text-xs px-3 py-2 rounded-xl border border-stone-800 bg-stone-950 hover:border-rose-500/50 text-stone-400 hover:text-rose-300 transition cursor-pointer">
-            Sign Out
+            Disconnect
           </button>
         </div>
       </div>
@@ -683,36 +680,37 @@
     </div>
   </div>
 
-  <!-- Join / Sign In Modal -->
+  <!-- Wallet-Only Connect Modal -->
   <div id="authModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-stone-900 border border-emerald-800/50 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-xl font-bold text-white">Join NECTAR Community</h3>
+        <h3 class="text-xl font-bold text-white">Connect Wallet to NECTAR</h3>
         <button onclick="closeAuthModal()" class="text-stone-400 hover:text-white text-xl cursor-pointer">&times;</button>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 bg-stone-950 p-1 rounded-xl border border-stone-800">
-        <button id="authTabRegister" onclick="setAuthMode('register')" class="py-2 rounded-lg text-xs font-bold bg-emerald-400 text-stone-950 cursor-pointer">Join Free (+100 NCTR)</button>
-        <button id="authTabLogin" onclick="setAuthMode('login')" class="py-2 rounded-lg text-xs font-bold text-stone-400 hover:text-white cursor-pointer">Sign In</button>
-      </div>
-
-      <p id="authModeDesc" class="text-xs text-stone-400 leading-relaxed">
-        Create your free NECTAR member account to receive a <strong class="text-amber-300">100 NCTR Founding Member Grant</strong>—immediately audit companies, vote on Stage 2 Community Verification, and stake in Day-1 Yield Vaults.
+      <p class="text-xs text-stone-400 leading-relaxed">
+        No passwords needed. Connect your <strong class="text-emerald-300">Phantom (Solana)</strong> wallet or paste any Solana / Algorand wallet address. New wallets receive a <strong class="text-amber-300">100 NCTR Founding Member Grant</strong> automatically!
       </p>
 
-      <div class="space-y-3">
-        <div>
-          <label class="text-xs text-stone-400">Username</label>
-          <input id="authUsername" type="text" placeholder="e.g. maya_green" class="w-full mt-1 bg-stone-950 border border-stone-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
-        </div>
-        <div>
-          <label class="text-xs text-stone-400">Password</label>
-          <input id="authPassword" type="password" placeholder="At least 6 characters" onkeydown="if(event.key==='Enter') submitAuth()" class="w-full mt-1 bg-stone-950 border border-stone-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
-        </div>
+      <button onclick="connectPhantomLogin()" class="w-full bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-400 hover:to-indigo-400 text-white font-bold py-3 rounded-xl text-sm transition cursor-pointer flex items-center justify-center gap-2">
+        👻 Connect Phantom Wallet (1-Click)
+      </button>
+
+      <div class="flex items-center gap-3 text-[11px] text-stone-500">
+        <div class="flex-1 h-px bg-stone-800"></div>
+        <span>OR PASTE WALLET ADDRESS</span>
+        <div class="flex-1 h-px bg-stone-800"></div>
       </div>
 
-      <button id="authSubmitBtn" onclick="submitAuth()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold py-3 rounded-xl transition cursor-pointer">
-        Create Account &amp; Claim 100 NCTR
+      <div class="space-y-3">
+        <input id="walletLoginInput" type="text" placeholder="Paste your Solana or Algorand wallet address..." onkeydown="if(event.key==='Enter') submitWalletLogin()" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-4 py-3 text-xs font-mono text-white focus:outline-none focus:border-emerald-400" />
+        <button onclick="submitWalletLogin()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold py-3 rounded-xl text-sm transition cursor-pointer">
+          Continue with Wallet Address
+        </button>
+      </div>
+
+      <button onclick="generateInstantWallet()" class="w-full bg-stone-950 hover:bg-stone-800 border border-stone-700 text-stone-300 font-semibold py-2.5 rounded-xl text-xs transition cursor-pointer">
+        ✨ Don't have a wallet yet? Generate Instant Starter Wallet
       </button>
     </div>
   </div>

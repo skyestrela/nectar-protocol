@@ -131,6 +131,17 @@ def api_history():
     )
 
 
+@app.route("/api/auth/wallet", methods=["POST"])
+def api_wallet_login():
+    data = request.get_json() or {}
+    try:
+        user, is_new = db.login_with_wallet(data.get("wallet_address", ""))
+        session["user_id"] = user["id"]
+        return jsonify({"is_new": is_new, **db.get_full_state(user_id=user["id"], gemini_configured=bool(RUNTIME_GEMINI_KEY))})
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+
+
 @app.route("/api/auth/register", methods=["POST"])
 def api_register():
     data = request.get_json() or {}

@@ -12,5 +12,9 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: NCTR_TOKEN_MINT
+        sync: false
       - key: PYTHON_VERSION
         value: 3.11.9

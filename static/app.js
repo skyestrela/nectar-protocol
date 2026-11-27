@@ -138,9 +138,10 @@ function renderAll() {
   if (memberBadge) memberBadge.textContent = `${s.member_count ?? 0}`;
 
   document.getElementById("tokenBalance").textContent = `${Number(s.wallet_balance).toLocaleString()} NCTR`;
-  document.getElementById("walletAddr").textContent = user
-    ? `@${user.username}`
-    : "Guest";
+  const addr = user ? user.wallet_address : "Guest";
+  document.getElementById("walletAddr").textContent = addr.length > 16
+    ? `${addr.slice(0, 6)}...${addr.slice(-4)}`
+    : addr;
 
   document.getElementById("metricPrice").textContent = `£${price.toFixed(4)}`;
   document.getElementById("metricBurned").textContent = `${Number(s.total_burned).toLocaleString()} NCTR`;
@@ -855,57 +856,59 @@ async function voteProposal(proposalId, support) {
   showToast(`Recorded governance vote (${support ? "FOR" : "AGAINST"}) — 5 NCTR burned, 5 NCTR to Treasury.`);
 }
 
-// Auth Modal (Join / Sign In / Sign Out)
-function openAuthModal(mode = "register") {
-  setAuthMode(mode);
+// Wallet-Only Auth Modal
+function openAuthModal() {
   document.getElementById("authModal").classList.remove("hidden");
-  document.getElementById("authUsername").focus();
+  const inp = document.getElementById("walletLoginInput");
+  if (inp) inp.focus();
 }
 function closeAuthModal() {
   document.getElementById("authModal").classList.add("hidden");
 }
-function setAuthMode(mode) {
-  authMode = mode;
-  const regBtn = document.getElementById("authTabRegister");
-  const logBtn = document.getElementById("authTabLogin");
-  const desc = document.getElementById("authModeDesc");
-  const submit = document.getElementById("authSubmitBtn");
-  if (mode === "register") {
-    regBtn.className = "py-2 rounded-lg text-xs font-bold bg-emerald-400 text-stone-950 cursor-pointer";
-    logBtn.className = "py-2 rounded-lg text-xs font-bold text-stone-400 hover:text-white cursor-pointer";
-    desc.innerHTML = `Create your free NECTAR member account to receive a <strong class="text-amber-300">100 NCTR Founding Member Grant</strong>—immediately audit companies, vote on Stage 2 Community Verification, and stake in Day-1 Yield Vaults.`;
-    submit.textContent = "Create Account & Claim 100 NCTR";
-  } else {
-    logBtn.className = "py-2 rounded-lg text-xs font-bold bg-amber-400 text-stone-950 cursor-pointer";
-    regBtn.className = "py-2 rounded-lg text-xs font-bold text-stone-400 hover:text-white cursor-pointer";
-    desc.innerHTML = `Welcome back! Sign in to access your personal <strong class="text-amber-300">$NCTR</strong> wallet, staked yield positions, and minted Impact Certificates.`;
-    submit.textContent = "Sign In";
-  }
-}
-async function submitAuth() {
-  const username = document.getElementById("authUsername").value.trim();
-  const password = document.getElementById("authPassword").value;
-  const endpoint = authMode === "register" ? "/api/auth/register" : "/api/auth/login";
-  const res = await fetch(endpoint, {
+async function loginWithWalletAddress(walletAddress) {
+  const res = await fetch("/api/auth/wallet", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ wallet_address: walletAddress }),
   });
   const data = await res.json();
-  if (!res.ok) return showToast(data.error || "Authentication failed", "error");
+  if (!res.ok) return showToast(data.error || "Could not connect wallet", "error");
   syncFromPayload(data);
   closeAuthModal();
-  document.getElementById("authPassword").value = "";
+  const shortAddr = walletAddress.length > 14 ? `${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}` : walletAddress;
   showToast(
-    authMode === "register"
-      ? `Welcome @${data.user.username}! You received +100 NCTR Founding Member Grant.`
-      : `Welcome back, @${data.user.username}!`
+    data.is_new
+      ? `Wallet ${shortAddr} connected! Received +100 NCTR Founding Member Grant.`
+      : `Welcome back, ${shortAddr}!`
   );
+}
+async function submitWalletLogin() {
+  const addr = (document.getElementById("walletLoginInput")?.value || "").trim();
+  if (!addr) return showToast("Paste a wallet address or click Connect Phantom.", "error");
+  await loginWithWalletAddress(addr);
+}
+async function connectPhantomLogin() {
+  if (window.solana && window.solana.isPhantom) {
+    try {
+      const resp = await window.solana.connect();
+      await loginWithWalletAddress(resp.publicKey.toString());
+    } catch (e) {
+      showToast("Phantom connection cancelled.", "info");
+    }
+  } else {
+    showToast("Phantom extension not detected in this browser — paste any wallet address or click Generate Starter Wallet below!", "info");
+  }
+}
+async function generateInstantWallet() {
+  const chars = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  let rand = "NCTR";
+  for (let i = 0; i < 36; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+  await loginWithWalletAddress(rand);
 }
 async function logoutUser() {
   const res = await fetch("/api/auth/logout", { method: "POST" });
   syncFromPayload(await res.json());
-  showToast("Signed out. You can still browse public vaults and registries.", "info");
+  showToast("Wallet disconnected. You can still browse public vaults and registries.", "info");
 }
 
 async function withdrawOps() {
