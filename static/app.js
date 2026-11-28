@@ -104,6 +104,7 @@ function syncFromPayload(data) {
   appData = {
     user: data.user || null,
     state: data.state,
+    algorand: data.algorand || (appData ? appData.algorand : null),
     vaults: data.vaults,
     positions: data.positions || [],
     audits: data.audits,
@@ -136,6 +137,20 @@ function renderAll() {
   }
   const memberBadge = document.getElementById("memberCountBadge");
   if (memberBadge) memberBadge.textContent = `${s.member_count ?? 0}`;
+
+  if (appData.algorand) {
+    const a = appData.algorand;
+    const badge = document.getElementById("algorandBadge");
+    const badgeText = document.getElementById("algorandBadgeText");
+    if (badge && badgeText) {
+      badge.href = a.explorer_url;
+      const netLabel = a.network === "mainnet" ? "MainNet" : "TestNet";
+      const chainBal = a.is_algorand && a.onchain_nctr !== null
+        ? ` • On-Chain: ${Number(a.onchain_nctr).toLocaleString()} NCTR`
+        : "";
+      badgeText.textContent = `Algorand ASA #${a.asset_id} (${netLabel})${chainBal}`;
+    }
+  }
 
   document.getElementById("tokenBalance").textContent = `${Number(s.wallet_balance).toLocaleString()} NCTR`;
   const addr = user ? user.wallet_address : "Guest";

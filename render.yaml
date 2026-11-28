@@ -14,7 +14,9 @@ services:
         sync: false
       - key: DATABASE_URL
         sync: false
-      - key: NCTR_TOKEN_MINT
-        sync: false
+      - key: ALGORAND_NETWORK
+        value: testnet
+      - key: NCTR_ASSET_ID
+        value: "777493366"
       - key: PYTHON_VERSION
         value: 3.11.9

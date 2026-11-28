@@ -4,6 +4,7 @@ import socket
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request, session
 
+import algorand_client
 import auditor
 import certificates
 import db
@@ -111,10 +112,19 @@ def api_health():
     return jsonify({"ok": True, "service": "nectar-protocol"})
 
 
+def build_state_response(uid: int | None) -> dict:
+    full = db.get_full_state(user_id=uid, gemini_configured=bool(RUNTIME_GEMINI_KEY))
+    algo_asset = algorand_client.get_asset_summary()
+    wallet_addr = (full.get("user") or {}).get("wallet_address", "")
+    wallet_chain = algorand_client.get_wallet_onchain_balances(wallet_addr)
+    full["algorand"] = {**algo_asset, **wallet_chain}
+    return full
+
+
 @app.route("/api/state", methods=["GET"])
 def api_state():
     uid = require_auth()
-    return jsonify(db.get_full_state(user_id=uid, gemini_configured=bool(RUNTIME_GEMINI_KEY)))
+    return jsonify(build_state_response(uid))
 
 
 @app.route("/api/history", methods=["GET"])
@@ -137,7 +147,7 @@ def api_wallet_login():
     try:
         user, is_new = db.login_with_wallet(data.get("wallet_address", ""))
         session["user_id"] = user["id"]
-        return jsonify({"is_new": is_new, **db.get_full_state(user_id=user["id"], gemini_configured=bool(RUNTIME_GEMINI_KEY))})
+        return jsonify({"is_new": is_new, **build_state_response(user["id"])})
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
 

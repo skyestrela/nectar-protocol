@@ -163,6 +163,9 @@
           <span class="inline-flex items-center gap-1.5 text-xs font-mono bg-stone-900 text-amber-300 border border-amber-500/30 px-3 py-1 rounded-full">
             🐝 <span id="memberCountBadge">0</span> Community Members
           </span>
+          <a id="algorandBadge" href="https://lora.algokit.io/testnet/asset/777493366" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-mono bg-emerald-950/80 hover:bg-emerald-900/80 text-emerald-300 border border-emerald-500/40 px-3 py-1 rounded-full transition">
+            ⬡ <span id="algorandBadgeText">Algorand ASA #777493366 (TestNet)</span> ↗
+          </a>
         </div>
         <h2 class="text-3xl md:text-4xl font-bold text-white leading-tight">
           Earn real green yield &amp; fund vegan, bee-safe projects with <span class="text-amber-400">$NCTR</span>.
@@ -689,29 +692,30 @@
       </div>
 
       <p class="text-xs text-stone-400 leading-relaxed">
-        No passwords needed. Connect your <strong class="text-emerald-300">Phantom (Solana)</strong> wallet or paste any Solana / Algorand wallet address. New wallets receive a <strong class="text-amber-300">100 NCTR Founding Member Grant</strong> automatically!
+        No passwords needed. Paste your <strong class="text-emerald-300">Pera / Algorand Wallet</strong> address (live on-chain <strong class="text-amber-300">$NCTR ASA #777493366</strong> supported!) or connect Phantom. New wallets receive a <strong class="text-amber-300">100 NCTR Founding Member Grant</strong>!
       </p>
 
-      <button onclick="connectPhantomLogin()" class="w-full bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-400 hover:to-indigo-400 text-white font-bold py-3 rounded-xl text-sm transition cursor-pointer flex items-center justify-center gap-2">
-        👻 Connect Phantom Wallet (1-Click)
-      </button>
-
-      <div class="flex items-center gap-3 text-[11px] text-stone-500">
-        <div class="flex-1 h-px bg-stone-800"></div>
-        <span>OR PASTE WALLET ADDRESS</span>
-        <div class="flex-1 h-px bg-stone-800"></div>
-      </div>
-
       <div class="space-y-3">
-        <input id="walletLoginInput" type="text" placeholder="Paste your Solana or Algorand wallet address..." onkeydown="if(event.key==='Enter') submitWalletLogin()" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-4 py-3 text-xs font-mono text-white focus:outline-none focus:border-emerald-400" />
+        <input id="walletLoginInput" type="text" placeholder="Paste your Algorand (Pera) or Solana wallet address..." onkeydown="if(event.key==='Enter') submitWalletLogin()" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-4 py-3 text-xs font-mono text-white focus:outline-none focus:border-emerald-400" />
         <button onclick="submitWalletLogin()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold py-3 rounded-xl text-sm transition cursor-pointer">
-          Continue with Wallet Address
+          Connect Algorand / Wallet Address
         </button>
       </div>
 
-      <button onclick="generateInstantWallet()" class="w-full bg-stone-950 hover:bg-stone-800 border border-stone-700 text-stone-300 font-semibold py-2.5 rounded-xl text-xs transition cursor-pointer">
-        ✨ Don't have a wallet yet? Generate Instant Starter Wallet
-      </button>
+      <div class="flex items-center gap-3 text-[11px] text-stone-500">
+        <div class="flex-1 h-px bg-stone-800"></div>
+        <span>OR OTHER OPTIONS</span>
+        <div class="flex-1 h-px bg-stone-800"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="connectPhantomLogin()" class="bg-purple-600/20 hover:bg-purple-600/35 border border-purple-500/40 text-purple-200 font-semibold py-2.5 rounded-xl text-xs transition cursor-pointer">
+          👻 Phantom (Solana)
+        </button>
+        <button onclick="generateInstantWallet()" class="bg-stone-950 hover:bg-stone-800 border border-stone-700 text-stone-300 font-semibold py-2.5 rounded-xl text-xs transition cursor-pointer">
+          ✨ Starter Wallet
+        </button>
+      </div>
     </div>
   </div>
 
